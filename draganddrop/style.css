@@ -1,0 +1,38 @@
+/* src/style.css */
+
+body {
+  margin: 0;
+}
+
+/* Caja azul (antes #caja) */
+.box {
+  width: 100px;
+  height: 100px;
+  background-color: blue;
+}
+
+/* Estilo común arrastrable */
+.dragable {
+  cursor: grab;
+}
+
+.dragable:active {
+  cursor: grabbing;
+}
+
+/* Etiquetas extra */
+.pill {
+  display: inline-block;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  background: white;
+  color: #333;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+  font-size: 0.9rem;
+}
+
+/* Mensaje tipo #p1 */
+#p1 {
+  margin-top: 1rem;
+  font-weight: bold;
+}
