@@ -1,40 +1,51 @@
 <template>
-  <div class="page">
-    <h1>Ejemplo de Drag and Drop con Vue</h1>
-    <p class="intro">
-      Arrastra los elementos entre la zona libre y el contenedor.
-    </p>
+  <div class="playground">
+    <section class="hero-card">
+      <p class="eyebrow">Demostración interactiva</p>
+      <h1>Organiza tus bloques</h1>
+      <p class="lede">
+        Toma cualquiera de los elementos disponibles y suéltalo dentro del contenedor para ir armando tu propia composición.
+      </p>
+      <ul class="steps">
+        <li>1. Mantén pulsado un bloque para tomarlo.</li>
+        <li>2. Arrástralo hasta la zona objetivo.</li>
+        <li>3. Suelta cuando veas que la zona resalta.</li>
+      </ul>
+    </section>
 
-    <div class="zones">
-      <!-- Zona libre -->
-      <DropZone
-        class="drop-zone--outside"
-        zone-id="outside"
-        title="Zona libre"
-        :items="itemsByZone('outside')"
-        @drag-start="onDragStart"
-        @drag-over="onDragOver"
-        @drop="onDrop"
-      />
+    <section class="workspace">
+      <div class="zones">
+        <DropZone
+          class="drop-zone--outside"
+          zone-id="outside"
+          title="Zona libre"
+          :items="itemsByZone('outside')"
+          @drag-start="onDragStart"
+          @drag-over="onDragOver"
+          @drop="onDrop"
+        />
 
-      <!-- Contenedor -->
-      <DropZone
-        class="drop-zone--container"
-        zone-id="container"
-        title="CONTENEDOR"
-        :items="itemsByZone('container')"
-        @drag-start="onDragStart"
-        @drag-over="onDragOver"
-        @drop="onDrop"
-      />
-    </div>
+        <DropZone
+          class="drop-zone--container"
+          zone-id="container"
+          title="Contenedor"
+          :items="itemsByZone('container')"
+          @drag-start="onDragStart"
+          @drag-over="onDragOver"
+          @drop="onDrop"
+        />
+      </div>
 
-    <p id="p1">{{ message }}</p>
+      <div class="status-card" aria-live="polite">
+        <span class="status-label">Estado en tiempo real</span>
+        <p class="status-message">{{ statusText }}</p>
+      </div>
+    </section>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import DropZone from './DropZone.vue'
 
 // Elementos arrastrables
@@ -70,6 +81,7 @@ const draggedItemId = ref(null)
 
 // Mensaje tipo #p1 del ejemplo original
 const message = ref('')
+const statusText = computed(() => message.value || 'Selecciona un elemento y arrástralo para empezar.')
 
 // Devuelve los items que están en una zona concreta
 const itemsByZone = (zone) => {
@@ -79,12 +91,12 @@ const itemsByZone = (zone) => {
 // Handlers de drag & drop (los llaman los DropZone)
 const onDragStart = (itemId) => {
   draggedItemId.value = itemId
-  message.value = 'ACABAS DE COGER UN ELEMENTO'
+  message.value = 'Elemento tomado. Muévelo hasta la zona que prefieras.'
 }
 
 const onDragOver = () => {
   if (draggedItemId.value) {
-    message.value = 'ESTÁ EN EL ELEMENTO'
+    message.value = 'Zona detectada. Suelta para colocarlo.'
   }
 }
 
@@ -96,30 +108,118 @@ const onDrop = (zoneId) => {
     item.zone = zoneId
   }
 
-  message.value = 'SE HA SOLTADO EL ELEMENTO'
+  message.value = 'Elemento colocado correctamente.'
   draggedItemId.value = null
 }
 </script>
 
 <style scoped>
-.page {
-  padding: 1.5rem;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+.playground {
+  display: grid;
+  gap: 1.75rem;
 }
 
-h1 {
-  margin-top: 0;
+.hero-card {
+  background: #101827;
+  color: #f4f6ff;
+  border-radius: 18px;
+  padding: 2rem;
+  box-shadow: 0 20px 50px rgba(16, 24, 39, 0.35);
+  overflow: hidden;
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
 }
 
-.intro {
-  margin-bottom: 1rem;
+.hero-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.08), transparent 45%);
+  z-index: -1;
+}
+
+.hero-card h1 {
+  margin: 0.4rem 0 0.6rem;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.1;
+}
+
+.eyebrow {
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: rgba(244, 246, 255, 0.72);
+}
+
+.lede {
+  max-width: 46ch;
+  margin-bottom: 1.4rem;
+  color: rgba(244, 246, 255, 0.85);
+}
+
+.steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.steps li {
+  flex: 1 1 160px;
+  padding: 0.8rem 1rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 0.95rem;
+}
+
+.workspace {
+  display: grid;
+  gap: 1.5rem;
 }
 
 .zones {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 1rem;
 }
 
-/* Solo layout/colores generales, estilos de la zona en DropZone.vue */
+.status-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: 0 15px 35px rgba(15, 23, 42, 0.12);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.status-label {
+  font-size: 0.8rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.status-message {
+  margin: 0.4rem 0 0;
+  font-size: 1.1rem;
+  color: #0f172a;
+}
+
+@media (min-width: 960px) {
+  .playground {
+    grid-template-columns: 0.95fr 1.2fr;
+    align-items: start;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero-card,
+  .status-card {
+    padding: 1.5rem;
+  }
+}
 </style>
